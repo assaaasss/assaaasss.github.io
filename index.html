@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3a0a35">
+<title>syh 的粉色圣诞树 · 圣诞节快乐</title>
+<meta name="description" content="圣诞节快乐！愿 syh 天天开心快乐，被全世界的甜美与好运包围～">
+<meta property="og:title" content="syh 的粉色圣诞树 · 圣诞节快乐">
+<meta property="og:description" content="愿 syh 天天开心快乐，被全世界的甜美与好运包围～">
+<meta property="og:type" content="website">
+<style>
+html,body{margin:0;height:100%;background-color:#2a0c3e;background-image:linear-gradient(158deg,#150927 0%,#2a0c3e 21%,#57134f 41%,#912b6e 61%,#d65a93 80%,#ffadcf 100%);color:#FFF8FC;font-family:'PingFang SC','Microsoft YaHei',sans-serif;}
+#loading{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;font-size:14px;letter-spacing:.08em;text-align:center;padding:24px;}
+#loading .spark{font-size:28px;color:#FFE58C;animation:pulse 1.3s ease-in-out infinite;}
+#loading small{font-size:12px;opacity:.75;}
+@keyframes pulse{0%,100%{transform:scale(.85);opacity:.5;}50%{transform:scale(1.15);opacity:1;}}
+</style>
+</head>
+<body>
+<div id="loading"><div class="spark">✦</div><div id="loadingText">正在打开 syh 的粉色圣诞树…</div><small>愿所有甜蜜与好运，正在向你赶来</small></div>
+<script>
+(function(){
+  'use strict';
+  var TOTAL = 10;
+  var jobs = [];
+  function urlOf(i){ return 'parts/p' + (i < 10 ? '0' + i : i) + '.txt'; }
+  var slowTimer = setTimeout(function(){
+    var t = document.getElementById('loadingText');
+    if(t) t.textContent = '网络有点慢，再等一小会儿…';
+  }, 7000);
+  for(var i = 1; i <= TOTAL; i++){
+    jobs.push(fetch(urlOf(i)).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }));
+  }
+  Promise.all(jobs).then(function(list){
+    clearTimeout(slowTimer);
+    var b64 = list.join('').replace(/\s+/g, '');
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for(var k = 0; k < bin.length; k++){ bytes[k] = bin.charCodeAt(k); }
+    var html = '';
+    try {
+      html = (window.TextDecoder ? new TextDecoder('utf-8').decode(bytes) : decodeURIComponent(escape(bin)));
+    } catch(e) {
+      html = decodeURIComponent(escape(bin));
+    }
+    document.open();
+    document.write(html);
+    document.close();
+  }).catch(function(){
+    clearTimeout(slowTimer);
+    var el = document.getElementById('loading');
+    if(el){
+      el.innerHTML = '<div class="spark">✦</div><div>贺卡没加载出来，可能是网络开了个小差</div><small><a href="javascript:location.reload()" style="color:#FFE58C;">点这里再试一次</a></small>';
+    }
+  });
+})();
+</script>
+</body>
+</html>
